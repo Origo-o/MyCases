@@ -85,16 +85,18 @@ app, with a record of every one issued.
   press `Enter` or use **📪 Pursis**) — the client (मराठी नावासह), court, case line, parties,
   last and next date, pendency days, notes, fee position and pending documents are pulled from
   MyCases and shown side by side.
-* To send **one client letter for several matters**, select the first case, then use **Matters in
-  this letter** to add or remove other cases. Exact petitioner-name matches are suggestions only;
-  search also finds other matters, including cases where the client is the respondent. Confirm
-  that every selected matter belongs to the addressee. The letter lists each case number, CNR,
-  opposing party, court and next hearing where available. The no-instruction date and reply
-  deadline are shared, so check them before sending. The first case remains the target of case,
-  billing and disposal actions. A single register entry links all selected cases and can be
-  searched or reloaded by any of their CNRs. Multi-matter letters use the built-in Marathi or
-  English client notice; court and custom templates remain single-case only. The combined letter
-  is a concise request for instructions, not the single-case template's destruction warning.
+* To send **one client letter for several matters**, select the first case, then tick cases in
+  **Matters in this letter**. Exact matches on either party are suggested, and search finds other
+  cases by name, case number or CNR. Select all shown matches if appropriate, but verify each
+  belongs to the addressee; names alone do not establish identity. The first case remains the
+  target of case, billing and disposal actions. A single register entry links all selected cases.
+  The combined Marathi or English client notice lists each case's identifiers, hearing dates,
+  status and recorded dues, and includes the same file-destruction warning as the single-case
+  notice. Court and custom templates remain single-case only. The no-instruction date, calculated
+  days and reply period are shared across all selected cases: the suggested date is a hearing
+  date, not verified contact, so correct it and review the whole notice before sending.
+* Edit the **Advocate & office on this notice** fields directly in the NIP tab; they are saved
+  with the notice and restored on reload. Use **⚙ Office & templates** to change the defaults.
 * Built-in templates: मराठी अंतिम सूचना, English final notice and a Court Pursis (a पेशीस
   slip to file); the Marathi one warns that the file is due for shredding after the reply date.
   Reference numbers auto-increment as `NIP/ICH/YYYY/NNN` (prefix editable in ⚙️).
