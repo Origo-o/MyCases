@@ -3675,6 +3675,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             prefix: 'NIP/ICH/', dueDays: 7, warnDays: 30, fontSize: 13, embedUrl: '', autoDisposeWarn: true
         };
         let disposeCtx = null, currentNIPCino = "", currentNIPTpl = "nip-mr", nipShellBuilt = false;
+        let nipSelectedCases = []; // snapshots keep recorded matter identifiers available even if a case is removed
         let isMaximized = false;
 
         // ── TODAY ──
@@ -8647,7 +8648,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             const label = dispLabel(d, c);
             let pendingDocs = 0;
             try { pendingDocs = c ? profile(c).documents.filter(x => x.status === 'Pending').length : 0; } catch (e) {}
-            const nips = c ? nipRecords.filter(x => x.cino === c.cino) : [];
+            const nips = c ? nipRecords.filter(x => nipRecordHasCase(x, c.cino)) : [];
             const modes = DISP_MODES.map(m => '<option value="' + escA(m) + '"' + (d.mode === m ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
             const reasons = DISP_REASONS.map(x => '<option value="' + escA(x) + '"></option>').join('');
             g('preview-modal-title').textContent = (existingId ? '✏️ Edit Disposal Entry — ' : '🗑️ Mark Disposed (file destroyed) — ') + label;
@@ -9172,6 +9173,46 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
         const nipFp = v => { if (!v) return ''; const p = String(v).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : String(v); };
         let nipMissing = [];
 
+        function nipRecordHasCase(r, cino) {
+            return r.cino === cino || (Array.isArray(r.cinos) && r.cinos.includes(cino));
+        }
+        function nipCaseSnapshot(c) {
+            return { cino: c.cino || '', type_name: c.type_name || '', reg_no: c.reg_no || '', reg_year: c.reg_year || '',
+                case_no: c.case_no || '', petparty_name: c.petparty_name || '', resparty_name: c.resparty_name || '',
+                establishment_name: c.establishment_name || '', date_next_list: c.date_next_list || '' };
+        }
+        function nipCaseLine(c) {
+            return [dispLabelSafe(c), c.case_no ? 'Case no. ' + c.case_no : '', c.cino ? 'CNR ' + c.cino : '',
+                c.resparty_name ? 'vs ' + c.resparty_name : '', c.establishment_name || '',
+                c.date_next_list ? 'Next hearing: ' + fmtDS(c.date_next_list) : ''].filter(Boolean).join(' · ');
+        }
+        function nipMultiSupported() {
+            return nipSelectedCases.length <= 1 || currentNIPTpl === 'nip-mr' || currentNIPTpl === 'nip-en';
+        }
+        function nipCanOutput() {
+            if (nipMultiSupported()) return true;
+            showToast('⚠️ For multiple matters choose the Marathi or English client notice template. Court and custom templates are single-case only.');
+            return false;
+        }
+        function nipMultiDoc(T, f, cases, english) {
+            const list = cases.map((c, i) => (i + 1) + '. ' + nipCaseLine(c)).join('\n');
+            const subject = english ? (f.final ? 'FINAL NO INSTRUCTION NOTICE — SELECTED MATTERS' : 'NO INSTRUCTION NOTICE — SELECTED MATTERS') : (f.final ? 'निवडलेल्या प्रकरणांबाबत अंतिम सूचना पत्र' : 'निवडलेल्या प्रकरणांबाबत सूचना न देण्याचे पत्र');
+            const body = english
+                ? 'Despite reminders, our office has not received your instructions and documents for the matters listed above since ' + fmtDS(f.from) + '. Please contact the office and provide the necessary instructions and papers by ' + fmtDS(f.replyBy) + '.'
+                : 'वरील प्रकरणांबाबत वारंवार संपर्क करूनही दिनांक ' + fmtDS(f.from) + ' पासून आपल्या सूचना व कागदपत्रे मिळालेली नाहीत. कृपया दिनांक ' + fmtDS(f.replyBy) + ' पर्यंत कार्यालयाशी संपर्क साधून आवश्यक सूचना व कागदपत्रे द्यावीत.';
+            const text = [T.officeName, T.officeAddr, subject, (english ? 'Ref: ' : 'क्र.: ') + f.no + ' · ' + fmtDS(f.date),
+                (english ? 'To: ' : 'प्रति: ') + (english ? f.client : (f.clientMr || f.client)), f.address, f.mobile, f.title, (english ? 'Dispatch mode: ' : 'पाठवण्याची पद्धत: ') + f.mode,
+                (english ? 'Selected matters:' : 'निवडलेली प्रकरणे:'), list, body, f.docs, f.remark, T.advocate, T.place].filter(Boolean).join('\n\n');
+            const html = '<div class="hd"><div class="nm">' + esc(T.officeName) + '</div><div class="sb">' + esc(T.officeAddr) + '</div></div>' +
+                '<div class="ti">' + esc(subject) + '</div><p>' + esc((english ? 'Ref: ' : 'क्र.: ') + f.no + ' · ' + fmtDS(f.date)) + '</p>' +
+                '<p><b>' + esc((english ? 'To: ' : 'प्रति: ') + (english ? f.client : (f.clientMr || f.client))) + '</b><br>' + esc(f.address) + '<br>' + esc(f.mobile) + '</p>' +
+                (f.title ? '<p class="ctr"><b>' + esc(f.title) + '</b></p>' : '') + '<p>' + esc((english ? 'Dispatch mode: ' : 'पाठवण्याची पद्धत: ') + f.mode) + '</p>' +
+                '<p><b>' + (english ? 'Selected matters:' : 'निवडलेली प्रकरणे:') + '</b></p><ol>' + cases.map(c => '<li>' + esc(nipCaseLine(c)) + '</li>').join('') + '</ol>' +
+                '<p>' + esc(body) + '</p>' + (f.docs ? '<div class="bx">' + esc(f.docs) + '</div>' : '') +
+                (f.remark ? '<div class="bx">' + esc(f.remark) + '</div>' : '') + '<div class="pl"><div>' + esc(T.place) + '</div><div class="sg">' + esc(T.advocate) + '</div></div>';
+            return { html: html, text: text };
+        }
+
         function nipTokens(c, f) {
             const s = nipSettings, T = {};
             f = f || {};
@@ -9181,7 +9222,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             const due = (fee.courtFeeDue || 0) + (fee.profFeeDue || 0) + (fee.ccFeeDue || 0);
             const paid = (fee.courtFeePaid || 0) + (fee.profFeePaid || 0) + (fee.ccFeePaid || 0);
             const pend = c ? (p.documents || []).filter(d => d.status === 'Pending').map(d => d.name) : [];
-            const hist = c ? nipRecords.filter(x => x.cino === c.cino) : [];
+            const hist = c ? nipRecords.filter(x => nipRecordHasCase(x, c.cino)) : [];
             const docs = String(f.docs || '').trim();
             const rmk = String(f.remark || '').trim();
             Object.assign(T, {
@@ -9284,7 +9325,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
                 court: nipVal('nip-court'), caseTitle: nipVal('nip-case'), nextDate: nipVal('nip-next'),
                 docs: nipVal('nip-docs'), remark: nipVal('nip-remark'), mode: nipVal('nip-mode'),
                 final: !!(g('nip-final') && g('nip-final').checked),
-                lang: nipVal('nip-lang') || 'mr', title: nipVal('nip-title')
+                lang: nipVal('nipLang') || 'mr', title: nipVal('nip-title')
             };
         }
         function nipBuildDoc() {
@@ -9292,11 +9333,13 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             const f = nipFormValues();
             const tpl = nipTemplate(currentNIPTpl);
             const T = nipTokens(c, f);
-            const merged = nipMerge(tpl.html, T);
+            const multi = nipSelectedCases.length > 1 && nipMultiSupported() ? nipMultiDoc(T, f, nipSelectedCases, currentNIPTpl === 'nip-en') : null;
+            const merged = multi ? multi.html : nipMerge(tpl.html, T);
+            if (multi) nipMissing = [];
             return {
                 tpl: tpl, f: f, c: c, T: T,
                 doc: nipFullDoc(merged, { lang: /[\u0900-\u097F]/.test(merged) ? 'mr' : 'en', title: 'No Instruction Pursis ' + (f.no || ''), fontSize: +nipVal('nip-font') || nipSettings.fontSize }),
-                text: tpl.text ? nipMerge(tpl.text, T, true) : ''
+                text: multi ? multi.text : (tpl.text ? nipMerge(tpl.text, T, true) : '')
             };
         }
         function dispLabelSafe(c) { return c ? ((c.type_name || '') + ' ' + (c.reg_no || '') + '/' + (c.reg_year || '')) : ''; }
@@ -9305,10 +9348,10 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             const frame = g('nipFrame');
             if (!frame) return;
             const built = nipBuildDoc();
-            frame.srcdoc = built.doc;
+            frame.srcdoc = nipMultiSupported() ? built.doc : nipFullDoc('<p>For multiple matters, choose the Marathi or English client notice template. Court and custom templates are single-case only.</p>');
             const t = g('nipDocTitle');
             if (t) t.innerHTML = '📄 ' + esc(built.tpl.name) + ' · <b>' + esc(built.f.no || 'ref —') + '</b> · ' +
-                (built.c ? esc(dispLabelSafe(built.c)) + ' (' + esc(built.c.cino) + ')' : 'no case selected') +
+                (nipSelectedCases.length > 1 ? nipSelectedCases.length + ' selected matters' : (built.c ? esc(dispLabelSafe(built.c)) + ' (' + esc(built.c.cino) + ')' : 'no case selected')) +
                 ' · <span style="color:#b91c1c">' + (built.f.days || 0) + ' days without instructions</span>';
             const warn = g('nipTokWarn');
             if (warn) {
@@ -9329,6 +9372,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
         function renderNIP() {
             if (!nipShellBuilt) { nipBuildShell(); nipShellBuilt = true; nipSyncTplSelect(); }
             nipRenderCasePanel();
+            nipRenderMatters();
             nipRenderHistory();
             nipPreview();
         }
@@ -9366,6 +9410,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
                 '<button class="btn btn-xs" onclick="nipOpenNakal()">📜 nakal</button>' +
                 '<button class="btn btn-xs" onclick="nipBill()">🧾 bill</button>' +
                 '<button class="btn btn-xs btn-danger" onclick="nipDispose()">🗑️ dispose file</button></div></div>' +
+                '<div class="panel"><div class="panel-title">📁 Matters in this letter</div><div id="nipMatters"></div></div>' +
                 '<div class="panel"><div class="panel-title">✍️ Notice details</div>' +
                 '<div class="grid-2" style="gap:5px">' +
                 nipField('nip-no', 'Notice / pursis reference', '') +
@@ -9487,6 +9532,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             if (!c) { showToast('⚠️ Case not found in MyCases'); return; }
             if (!g('nip-client')) { goTab('nip'); setTimeout(() => nipFillFromCase(cino), 120); return; }
             currentNIPCino = c.cino;
+            nipSelectedCases = [nipCaseSnapshot(c)];
             const set = (id, v) => { const e = g(id); if (e) e.value = v || ''; };
             const dd = g('nipDropdown');
             if (dd) dd.style.display = 'none';
@@ -9503,9 +9549,41 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             const pend = (profile(c).documents || []).filter(d => d.status === 'Pending').map(d => d.name);
             if (pend.length && g('nip-docs') && !String(g('nip-docs').value).trim()) set('nip-docs', pend.join('\n'));
             nipRenderCasePanel();
+            nipRenderMatters();
             nipRenderTokens();
             nipPreview();
             showToast('✅ ' + dispLabelSafe(c) + ' loaded into the pursis');
+        }
+        function nipRenderMatters() {
+            const box = g('nipMatters');
+            if (!box) return;
+            const primary = CASES.find(c => c.cino === currentNIPCino) || nipSelectedCases[0];
+            if (!primary) { box.innerHTML = '<div class="text-xs">Select a case above first.</div>'; return; }
+            const name = String(primary.petparty_name || '').trim().toLocaleLowerCase();
+            const suggestions = name ? CASES.filter(c => c.cino !== primary.cino && String(c.petparty_name || '').trim().toLocaleLowerCase() === name && !nipSelectedCases.some(x => x.cino === c.cino)) : [];
+            const shown = suggestions.slice(0, 50);
+            box.innerHTML = '<div class="text-xs">Choose only matters belonging to this client. Names can match different people; verify each matter. The no-instruction date and reply deadline apply to all selected matters. In a combined letter, case line, court and hearing fields belong to the first matter; each matter’s recorded details are listed separately. Case tools above apply to the first matter only.</div>' +
+                nipSelectedCases.map((c, i) => '<div style="padding:4px 0">' + esc(nipCaseLine(c)) + (i ? ' <button class="btn btn-xs" onclick="nipRemoveMatter(' + i + ')">Remove</button>' : ' <b>(first matter)</b>') + '</div>').join('') +
+                '<div class="text-xs" style="margin-top:5px">Exact client-name matches (not automatically selected):</div>' +
+                (shown.length ? shown.map(c => '<div style="padding:3px 0"><button class="btn btn-xs" onclick="nipAddMatter(' + c._i + ')">+ Add</button> ' + esc(nipCaseLine(c)) + '</div>').join('') + (suggestions.length > shown.length ? '<div class="text-xs">Showing first 50 matches; search below for others.</div>' : '') : '<div class="text-xs">No other exact matches.</div>') +
+                '<label class="text-xs" for="nipMatterSearch">Find another matter by client, CNR or case number</label>' +
+                '<input id="nipMatterSearch" class="fi" placeholder="Search additional matters…" oninput="nipSearchMatters(this.value)"><div id="nipMatterResults"></div>';
+        }
+        function nipSearchMatters(q) {
+            const box = g('nipMatterResults'); if (!box) return;
+            if (!q || q.trim().length < 2) { box.innerHTML = ''; return; }
+            const found = searchCases(q.trim(), 30).filter(c => !nipSelectedCases.some(x => x.cino === c.cino));
+            box.innerHTML = found.length ? found.map(c => '<div style="padding:3px 0"><button class="btn btn-xs" onclick="nipAddMatter(' + c._i + ')">+ Add</button> ' + esc(nipCaseLine(c)) + ' · ' + esc(c.petparty_name || '') + ' / ' + esc(c.resparty_name || '') + '</div>').join('') : '<div class="text-xs">No matching matters.</div>';
+        }
+        function nipAddMatter(index) {
+            const c = CASES.find(x => x._i === index), primary = CASES.find(x => x.cino === currentNIPCino) || nipSelectedCases[0];
+            if (!c || !primary || nipSelectedCases.some(x => x.cino === c.cino)) return;
+            if (!confirm('Add ' + nipCaseLine(c) + ' to the letter for ' + (g('nip-client').value || primary.petparty_name) + '? Verify this is the same client.')) return;
+            nipSelectedCases.push(nipCaseSnapshot(c)); nipRenderMatters(); nipPreview();
+        }
+        function nipRemoveMatter(index) {
+            if (index <= 0 || index >= nipSelectedCases.length) return;
+            nipSelectedCases.splice(index, 1); nipRenderMatters(); nipPreview();
         }
         function nipRenderCasePanel() {
             const box = g('nipCasePanel'), badge = g('nipCaseBadge');
@@ -9519,7 +9597,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             const p = profile(c), fee = feeData[c.cino] || {};
             const due = (fee.courtFeeDue || 0) + (fee.profFeeDue || 0) + (fee.ccFeeDue || 0);
             const pend = (p.documents || []).filter(d => d.status === 'Pending').map(d => d.name);
-            const hist = nipRecords.filter(x => x.cino === c.cino);
+            const hist = nipRecords.filter(x => nipRecordHasCase(x, c.cino));
             const last = hist.length ? hist[hist.length - 1] : null;
             const row = (k, v, raw) => '<div class="k">' + k + '</div><div class="v">' + (raw ? v : esc(v || '')) + '</div>';
             box.innerHTML = '<div class="nip-kv">' +
@@ -9546,7 +9624,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             if (!c) { showToast('🔍 Select a case first'); return; }
             const data = {
                 case: c, officeNotes: profile(c), fee: feeData[c.cino] || {}, disposal: c.disposal || null,
-                nipHistory: nipRecords.filter(x => x.cino === c.cino).map(x => ({ date: x.date, no: x.no, days: x.days, mode: x.mode, channel: x.channel, remarks: x.remark }))
+                nipHistory: nipRecords.filter(x => nipRecordHasCase(x, c.cino)).map(x => ({ date: x.date, no: x.no, days: x.days, mode: x.mode, channel: x.channel, remarks: x.remark }))
             };
             const txt = JSON.stringify(data, null, 2);
             g('preview-modal-title').textContent = '🧾 Full MyCases record — ' + dispLabelSafe(c);
@@ -9580,8 +9658,9 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             const rm = g('dp-remarks');
             if (rm && !rm.value) rm.value = 'Pursis ' + (f.no || '') + ' sent by ' + (f.mode || 'post') + '; reply was due ' + fmtDS(f.replyBy) + '. Client silent for ' + (f.days || 0) + ' days.';
         }
-        function nipCopyText() { const b = nipBuildDoc(); copyText(b.text || nipHtmlToText(b.doc), '📋 Notice text copied — paste anywhere'); }
+        function nipCopyText() { if (!nipCanOutput()) return; const b = nipBuildDoc(); copyText(b.text || nipHtmlToText(b.doc), '📋 Notice text copied — paste anywhere'); }
         function nipDownload() {
+            if (!nipCanOutput()) return;
             const b = nipBuildDoc();
             const a = document.createElement('a');
             a.href = URL.createObjectURL(new Blob([b.doc], { type: 'text/html' }));
@@ -9590,13 +9669,16 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             showToast('⬇️ Notice HTML downloaded');
         }
         function nipPrint() {
+            if (!nipCanOutput()) return;
             const b = nipBuildDoc();
             if (!b.c && !b.f.client) { showToast('⚠️ Pick a case (or type the client name) before printing'); return; }
             openPrint(b.doc);
             nipTouchRecord('Print');
+            saveAllData();
             nipRenderHistory();
         }
         function nipWhatsApp() {
+            if (!nipCanOutput()) return;
             const b = nipBuildDoc();
             const c = b.c;
             const txt = b.text || nipHtmlToText(b.doc);
@@ -9616,11 +9698,14 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             last.sentAt = new Date().toISOString();
         }
         function nipSave() {
+            if (!nipCanOutput()) return;
             const b = nipBuildDoc();
             if (!b.f.client) { showToast('⚠️ Client name is required'); return; }
             const rec = {
                 id: 'NIP' + Date.now(), at: new Date().toISOString(),
-                date: b.f.date, no: b.f.no, cino: b.c ? b.c.cino : '', caseLabel: b.c ? dispLabelSafe(b.c) : (b.f.caseTitle || ''),
+                date: b.f.date, no: b.f.no, cino: b.c ? b.c.cino : (currentNIPCino || ''),
+                cinos: nipSelectedCases.map(c => c.cino), matters: nipSelectedCases.map(c => Object.assign({}, c)),
+                caseLabel: nipSelectedCases.length > 1 ? nipSelectedCases.map(nipCaseLine).join(' | ') : (b.c ? dispLabelSafe(b.c) : (b.f.caseTitle || '')),
                 client: b.f.client, clientMr: b.f.clientMr, address: b.f.address, mobile: b.f.mobile,
                 court: b.f.court, nextDate: b.f.nextDate, from: b.f.from, days: b.f.days,
                 dueDays: b.f.due, replyBy: b.f.replyBy, warnBy: b.f.warnBy, warnDays: b.f.warn,
@@ -9649,7 +9734,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
                     const r = x.r;
                     if (from && String(r.date || '') < from) return false;
                     if (to && String(r.date || '') > to) return false;
-                    if (q && ![r.no, r.caseLabel, r.cino, r.client, r.clientMr, r.court, r.mode, r.remark, r.docs].join(' ').toLowerCase().includes(q)) return false;
+                    if (q && ![r.no, r.caseLabel, r.cino, (r.cinos || []).join(' '), r.client, r.clientMr, r.court, r.mode, r.remark, r.docs].join(' ').toLowerCase().includes(q)) return false;
                     return true;
                 })
                 .sort((a, b) => String(b.r.date || '').localeCompare(String(a.r.date || '')) || String(b.r.at || '').localeCompare(String(a.r.at || '')));
@@ -9659,7 +9744,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             if (!tb) return;
             const cnt = g('nipHistCount');
             if (cnt) {
-                const silent = nipRecords.filter(r => { const c = CASES.find(x => x.cino === r.cino); return !c || (!c.date_of_decision && !isDisposedCase(c)); }).length;
+                const silent = nipRecords.filter(r => { const ids = r.cinos && r.cinos.length ? r.cinos : [r.cino]; return ids.some(id => { const c = CASES.find(x => x.cino === id); return !c || (!c.date_of_decision && !isDisposedCase(c)); }); }).length;
                 cnt.textContent = '(' + nipRecords.length + ' recorded · ' + silent + ' still awaiting reply)';
             }
             const rows = nipFilteredHistory();
@@ -9687,11 +9772,14 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             if (currentTab !== 'nip') goTab('nip');
             setTimeout(() => {
                 if (r.cino && CASES.some(x => x.cino === r.cino)) nipFillFromCase(r.cino);
+                else { currentNIPCino = r.cino || ''; nipSelectedCases = []; }
+                if (Array.isArray(r.matters) && r.matters.length) nipSelectedCases = r.matters.map(c => Object.assign({}, c));
+                nipRenderCasePanel(); nipRenderMatters();
                 const set = (id, v) => { const e = g(id); if (e) e.value = v == null ? '' : v; };
                 set('nip-no', r.no); set('nip-date', r.date); set('nip-client', r.client); set('nip-client-mr', r.clientMr);
-                set('nip-address', r.address); set('nip-mobile', r.mobile); set('nip-case', r.caseLabel); set('nip-court', r.court);
+                set('nip-address', r.address); set('nip-mobile', r.mobile); set('nip-case', (r.values || {}).caseTitle || r.caseLabel); set('nip-court', r.court);
                 set('nip-next', r.nextDate); set('nip-from', r.from); set('nip-due', r.dueDays); set('nip-warn', r.warnDays);
-                set('nip-docs', r.docs); set('nip-remark', r.remark);
+                set('nip-docs', r.docs); set('nip-remark', r.remark); set('nip-title', (r.values || {}).title);
                 const fm = g('nip-mode'); if (fm) fm.value = r.mode || fm.value;
                 const ff = g('nip-final'); if (ff) ff.checked = !!r.final;
                 const fl = g('nipLang'); if (fl) fl.value = r.lang || 'mr';
@@ -9967,7 +10055,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
                 _notes: { stage: p.stage || '', provision: p.provision || '', relief: p.relief || '', operativeOrder: p.operativeOrder || '', chronology: p.chronology || '' },
                 _documents: (p.documents || []).map(d => ({ name: d.name, status: d.status, note: d.note || '' })),
                 _fee: fee,
-                _nip: nipRecords.filter(x => x.cino === c.cino).map(x => ({ date: x.date, no: x.no, days: x.days, mode: x.mode, channel: x.channel, replyBy: x.replyBy }))
+                _nip: nipRecords.filter(x => nipRecordHasCase(x, c.cino)).map(x => ({ date: x.date, no: x.no, days: x.days, mode: x.mode, channel: x.channel, replyBy: x.replyBy }))
             });
         }
         function nipFramePayload(reqId) {
