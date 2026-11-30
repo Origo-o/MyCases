@@ -85,6 +85,16 @@ app, with a record of every one issued.
   press `Enter` or use **📪 Pursis**) — the client (मराठी नावासह), court, case line, parties,
   last and next date, pendency days, notes, fee position and pending documents are pulled from
   MyCases and shown side by side.
+* To send **one client letter for several matters**, select the first case, then use **Matters in
+  this letter** to add or remove other cases. Exact petitioner-name matches are suggestions only;
+  search also finds other matters, including cases where the client is the respondent. Confirm
+  that every selected matter belongs to the addressee. The letter lists each case number, CNR,
+  opposing party, court and next hearing where available. The no-instruction date and reply
+  deadline are shared, so check them before sending. The first case remains the target of case,
+  billing and disposal actions. A single register entry links all selected cases and can be
+  searched or reloaded by any of their CNRs. Multi-matter letters use the built-in Marathi or
+  English client notice; court and custom templates remain single-case only. The combined letter
+  is a concise request for instructions, not the single-case template's destruction warning.
 * Built-in templates: मराठी अंतिम सूचना, English final notice and a Court Pursis (a पेशीस
   slip to file); the Marathi one warns that the file is due for shredding after the reply date.
   Reference numbers auto-increment as `NIP/ICH/YYYY/NNN` (prefix editable in ⚙️).
