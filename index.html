@@ -2785,6 +2785,93 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                 white-space: pre-wrap;
             }
         }
+
+        /* ═══════════════════════════════════════════════════════════════════
+           WORK REGISTER — कामाची नोंदवही (day & time work diary)
+           ------------------------------------------------------------------
+           Every rule below is scoped to #view-workregister so the legacy
+           desktop theme's global table / th / td rules neither leak into the
+           register nor out of it. Printing goes through the register's own
+           print document (openPrint), never through this stylesheet.
+           ═══════════════════════════════════════════════════════════════════ */
+        #view-workregister {
+            --bg: #eef0f3; --card: #fff; --ink: #1b1e24; --mut: #667085; --line: #c9ced8; --acc: #1f4fd8;
+            --new: #dff1fb; --pen: #fff2a8; --done: #c6e9c4; --hd: #e7eaf0; --fs: 15px;
+            background: var(--bg);
+            color: var(--ink);
+            border-radius: 10px;
+            font-size: var(--fs);
+        }
+        @media (prefers-color-scheme: dark) {
+            #view-workregister {
+                --bg: #121418; --card: #1b1e24; --ink: #e8eaee; --mut: #98a0ad; --line: #3a404b; --acc: #7aa2ff;
+                --new: #1e3b4c; --pen: #4f4718; --done: #1f4d33; --hd: #262a33;
+            }
+        }
+        #view-workregister * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        #view-workregister .wrap { padding: 10px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+        #view-workregister h1 { font-size: 19px; margin: 2px 0 8px; }
+        #view-workregister .bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+        #view-workregister .bar input,
+        #view-workregister .bar select { padding: 7px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); font-size: 13px; font-family: inherit; }
+        #view-workregister .bar input[type="search"] { width: 170px; }
+        #view-workregister button { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 7px 11px; border-radius: 8px; font-size: 13px; font-family: inherit; cursor: pointer; }
+        #view-workregister button:hover { border-color: var(--acc); }
+        #view-workregister button.p { background: var(--acc); color: #fff; border-color: var(--acc); }
+        #view-workregister button.d { color: #c62828; }
+        #view-workregister .sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+        #view-workregister .sum { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+        #view-workregister .sum span { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); }
+        #view-workregister .sum .n { background: var(--new); }
+        #view-workregister .sum .pe { background: var(--pen); }
+        #view-workregister .sum .dn { background: var(--done); }
+        #view-workregister .sv { color: var(--mut); font-size: 12px; margin-left: auto; }
+        #view-workregister .tw { flex: 1 1 auto; min-height: 0; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--card); }
+        #view-workregister table { border-collapse: collapse; table-layout: fixed; width: auto; font-size: var(--fs); font-family: inherit; }
+        #view-workregister th { position: sticky; top: 0; z-index: 2; background: var(--hd); border: 1px solid var(--line); padding: 6px 4px; font-size: 12px; line-height: 1.25; cursor: pointer; user-select: none; color: var(--ink); text-align: left; text-transform: none; letter-spacing: normal; white-space: normal; font-weight: 700; }
+        #view-workregister th small { display: block; color: var(--mut); font-weight: 400; }
+        #view-workregister th .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 6px; cursor: col-resize; }
+        #view-workregister th .ar { color: var(--acc); }
+        /* the legacy theme styles every td (max-width / nowrap / ellipsis) — cancel it here */
+        #view-workregister td { border: 1px solid var(--line); padding: 0; vertical-align: top; background: transparent; max-width: none; overflow: visible; white-space: normal; text-overflow: clip; }
+        #view-workregister tbody tr:hover td { background: inherit; }
+        #view-workregister tbody tr.bl:hover td:not(.rn) { background: #e9edf6; }
+        #view-workregister td.rn { text-align: center; color: var(--mut); font-size: 12px; padding-top: 8px; background: var(--hd); }
+        #view-workregister td.dt { font-size: 12px; padding: 6px 5px; line-height: 1.35; white-space: nowrap; }
+        #view-workregister td input,
+        #view-workregister td textarea { width: 100%; border: none; background: transparent; color: inherit; font: inherit; padding: 6px; display: block; resize: none; overflow: hidden; min-height: 34px; margin: 0; }
+        #view-workregister td input:focus,
+        #view-workregister td textarea:focus { outline: 2px solid var(--acc); outline-offset: -2px; background: rgba(255, 255, 255, .35); }
+        #view-workregister tr.sn td:not(.rn) { background: var(--new); }
+        #view-workregister tr.sp td:not(.rn) { background: var(--pen); }
+        #view-workregister tr.sd td:not(.rn) { background: var(--done); }
+        #view-workregister td.st { padding: 4px; }
+        #view-workregister .stb { display: flex; gap: 4px; flex-wrap: wrap; }
+        #view-workregister .stb button { padding: 3px 7px; font-size: 12px; }
+        #view-workregister .stb .pb.on { background: #f2c200; border-color: #b58f00; color: #000; }
+        #view-workregister .stb .db.on { background: #2e9e5b; border-color: #1f7a43; color: #fff; }
+        #view-workregister .stt { font-size: 11px; color: var(--mut); margin-top: 3px; line-height: 1.3; }
+        #view-workregister td.ac { text-align: center; padding: 3px; white-space: nowrap; }
+        #view-workregister td.ac button { padding: 2px 6px; font-size: 12px; }
+        #view-workregister .hint { color: var(--mut); font-size: 12px; margin-top: 8px; line-height: 1.6; }
+        /* phones: the table scrolls inside its own box above the bottom nav,
+           and inputs render at 16px so iOS/Safari does not zoom-jump on focus */
+        @media screen and (max-width: 900px) {
+            #view-workregister .wrap { padding: 4px 0; }
+            #view-workregister h1 { font-size: 17px; }
+            #view-workregister .tw { flex: 0 0 auto; max-height: calc(100vh - 300px); }
+            #view-workregister .bar input,
+            #view-workregister .bar select,
+            #view-workregister .bar input[type="search"] { font-size: 16px; width: auto; flex: 1 1 130px; }
+            #view-workregister td input,
+            #view-workregister td textarea { font-size: 16px; }
+        }
+        /* only the register itself is printed from the page — never alongside
+           the other screens when the Activity tab (or Ctrl+P) prints */
+        @media print {
+            #view-workregister { display: none !important; }
+            #view-workregister.active { display: block !important; }
+        }
     </style>
 </head>
 <body>
@@ -2823,6 +2910,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                 <span class="menu-item" onclick="goTab('nakal')">📜 Nakal</span>
                 <span class="menu-item" onclick="goTab('nip')" title="No Instruction Pursis — notice to clients who give no instructions">📪 NIP</span>
                 <span class="menu-item" onclick="goTab('disposed')" title="Files shredded / destroyed — register & printing">🗑️ Disposed</span>
+                <span class="menu-item" onclick="goTab('workregister')" title="कामाची नोंदवही — day & time work diary, backed up with the office data">📝 Work Register</span>
                 <span class="menu-item" onclick="goTab('compare')">🔎 Selected Cases</span>
                 <span class="menu-item" onclick="goTab('documents')">📁 Documents</span>
                 <span class="menu-item" onclick="goTab('propertymap')">🗺️ Property Map</span>
@@ -2877,6 +2965,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                         <div class="home-card" onclick="goTab('maintenance')"><div class="ico">💳</div><div class="title">Maintenance</div><div class="desc">Interim alimony account</div></div>
                         <div class="home-card" onclick="goTab('nip')"><div class="ico">📪</div><div class="title">No Instruction Pursis</div><div class="desc">Notice to silent clients</div></div>
                         <div class="home-card" onclick="goTab('disposed')"><div class="ico">🗑️</div><div class="title">Disposed Cases</div><div class="desc">Shredded files · print list</div></div>
+                        <div class="home-card" onclick="goTab('workregister')"><div class="ico">📝</div><div class="title">Work Register</div><div class="desc">Day-wise work diary</div></div>
                     </div>
                 </div>
 
@@ -3350,6 +3439,65 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                 <!-- ═══ ACTIVITY / BACKUP HISTORY ═══ -->
                 <div class="view" id="view-activity"><div id="activityUI" style="flex:1;overflow:auto"></div></div>
 
+                <!-- ═══ WORK REGISTER / कामाची नोंदवही ═══ -->
+                <div class="view" id="view-workregister">
+                    <div class="wrap">
+                        <h1>कामाची नोंदवही &nbsp;<small style="font-weight:400;color:var(--mut)">Work Register</small></h1>
+
+                        <div class="bar">
+                            <button class="p" id="wr-b_add">+ Row</button>
+                            <button id="wr-b_add10">+10 Rows</button>
+                            <button id="wr-b_undo">↶ Undo</button>
+                            <button id="wr-b_redo">↷ Redo</button>
+                            <span class="sep"></span>
+                            <input type="search" id="wr-q" placeholder="Search / शोधा…" aria-label="Search work register">
+                            <select id="wr-fs" aria-label="Filter by status">
+                                <option value="">All status</option>
+                                <option value="n">Work (blue)</option>
+                                <option value="p">Pending (yellow)</option>
+                                <option value="d">Done (green)</option>
+                            </select>
+                            <input type="date" id="wr-df" title="From date" aria-label="From date">
+                            <input type="date" id="wr-dt" title="To date" aria-label="To date">
+                            <button id="wr-b_reset">Reset</button>
+                            <span class="sep"></span>
+                            <button class="p" id="wr-b_pdf">PDF / Print</button>
+                            <button id="wr-b_xls">Excel</button>
+                            <button id="wr-b_csv">CSV</button>
+                            <button id="wr-b_imp">Import CSV</button>
+                            <button id="wr-b_bak">Backup</button>
+                            <button id="wr-b_res">Restore</button>
+                            <button id="wr-b_fm">A−</button><button id="wr-b_fp">A+</button>
+                            <button class="d" id="wr-b_clr">Clear all</button>
+                            <input type="file" id="wr-f_csv" accept=".csv,.txt" style="display:none">
+                            <input type="file" id="wr-f_json" accept=".json" style="display:none">
+                            <span class="sv" id="wr-sv"></span>
+                        </div>
+
+                        <div class="sum" id="wr-sum"></div>
+
+                        <div class="tw">
+                            <table id="wr-tbl">
+                                <colgroup id="wr-cg"></colgroup>
+                                <thead><tr id="wr-hr"></tr></thead>
+                                <tbody id="wr-tb"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="hint">
+                            <b>Tips:</b> Click or type in any cell of a row → date &amp; time stamp appears automatically (double-click the stamp to re-stamp). ·
+                            <b>Enter / ↑ ↓</b> move between rows · <b>Alt+Enter</b> new line in a cell · <b>Ctrl+D</b> fill down · paste a block copied from Excel into any cell ·
+                            click a column heading to sort · drag heading edge to resize.<br>
+                            Colours: <span style="background:var(--new);padding:1px 8px;border-radius:4px">Work entered</span>
+                            <span style="background:var(--pen);padding:1px 8px;border-radius:4px">Pending</span>
+                            <span style="background:var(--done);padding:1px 8px;border-radius:4px">Done</span><br>
+                            <b>Backup &amp; sync:</b> this register is saved on this device and travels with the MyCases
+                            🔒 cloud snapshot and 💾 Backup / Restore, so the day's work is portable with the rest of the office data.
+                        </div>
+                    </div>
+                    <datalist id="wr-ct"></datalist>
+                </div>
+
                 <!-- ═══ DISPOSED / SHREDDED CASES ═══ -->
                 <div class="view" id="view-disposed">
                     <div class="toolbar no-print" style="border:1px solid;border-color:#ffffff #808080 #808080 #ffffff;background:#f0f0f0;padding:3px 6px;flex-wrap:wrap">
@@ -3437,7 +3585,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             <div class="mb">
                 <div style="background:#f0f0f0;border:1px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:8px;margin-bottom:8px">
                     <div style="font-weight:700;font-size:10px">📤 Export All Data</div>
-                    <div style="font-size:9px;color:#444;margin-bottom:4px">Download JSON backup of all records.</div>
+                    <div style="font-size:9px;color:#444;margin-bottom:4px">Download JSON backup of all records — cases, bills, Nakal, NIP, Disposed and the 📝 Work Register.</div>
                     <button class="btn btn-gold btn-sm" onclick="exportAll()">⬇️ Download</button>
                 </div>
                 <div style="background:#f0f0f0;border:1px solid;border-color:#ffffff #808080 #808080 #ffffff;padding:8px;margin-bottom:8px">
@@ -3830,6 +3978,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
         }
 
         function saveAllData() {
+            try { if (window.WR) window.WR.flush(); } catch (e) { /* register not ready */ }
             localStorage.setItem('adv_ic_v5', JSON.stringify(DB));
             localStorage.setItem('cases_v2', JSON.stringify(CASES));
             localStorage.setItem('feeDataV1', JSON.stringify(feeData));
@@ -3905,6 +4054,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             if (name === 'billing') renderBilling();
             if (name === 'receipt') updateReceipt();
             if (name === 'activity') renderActivity();
+            if (name === 'workregister' && window.WR) window.WR.show();
             if (name === 'nakal') { renderNakalHistory(); renderNakalDashboard(); }
             if (name === 'ledger') renderLedger();
             if (name === 'compare') renderCompare();
@@ -4960,6 +5110,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             else if (currentTab === 'nakal') printNakal();
             else if (currentTab === 'disposed') printDisposedRegister();
             else if (currentTab === 'nip') nipPrint();
+            else if (currentTab === 'workregister' && window.WR) window.WR.print();
             else showToast('Select a tool first');
         }
 
@@ -7967,6 +8118,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                 nakalRecords: nakalRecords,
                 ledgerData: ledgerData, auditLog: auditLog, billingLedger: billingLedger, courtAssignments: courtAssignments, auditLog: auditLog,
                 disposedRecords: disposedRecords, nipRecords: nipRecords, nipTemplates: nipTemplates, nipSettings: nipSettings,
+                workRegister: (window.WR && window.WR.snapshot()) || null,
                 exported: new Date().toISOString()
             };
             const a = document.createElement('a');
@@ -7997,6 +8149,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                         } else { throw parseErr; }
                     }
                     if (!Array.isArray(data)) {
+                        restoreWorkRegister(data);
                         if (data.cases && Array.isArray(data.cases)) { data = data.cases; } else if (data.receipts || data
                             .s138) { importAllFromData(data);
                             status.textContent = '✅ Full backup imported!'; return; } else { throw new Error(
@@ -8032,6 +8185,15 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             reader.readAsText(file);
         }
 
+        // ── WORK REGISTER (कामाची नोंदवही) ──
+        // The register keeps its own localStorage key but travels inside every
+        // MyCases backup file and the cloud snapshot, so the day-book is exactly
+        // as portable as the rest of the office data.
+        function restoreWorkRegister(data) {
+            if (!data || !data.workRegister || !window.WR) return false;
+            try { window.WR.replace(data.workRegister); return true; } catch (e) { return false; }
+        }
+
         function importAllFromData(data) {
             if (data.receipts) DB.receipts = [...DB.receipts, ...data.receipts].slice(0, 200);
             if (data.s138) DB.s138 = [...DB.s138, ...data.s138].slice(0, 200);
@@ -8057,6 +8219,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                 if (!text) { showToast('⚠️ Paste JSON data first'); return; }
                 let data = JSON.parse(text);
                 if (!Array.isArray(data)) {
+                    restoreWorkRegister(data);
                     if (data.cases && Array.isArray(data.cases)) { data = data.cases; } else if (data.receipts || data
                         .s138) { importAllFromData(data);
                         document.getElementById('imp-json').value = '';
@@ -8251,6 +8414,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
             if (Array.isArray(cloud.nipRecords)) nipRecords = cloud.nipRecords;
             if (Array.isArray(cloud.nipTemplates)) nipTemplates = cloud.nipTemplates;
             if (cloud.nipSettings) nipSettings = Object.assign(nipSettings, cloud.nipSettings);
+            if (cloud.workRegister && window.WR) window.WR.apply(cloud.workRegister);
             if (Array.isArray(cloud.nakalCourts) && cloud.nakalCourts.length) localStorage.setItem('nakalCourtsV1', JSON.stringify(cloud.nakalCourts));
             normalizeCaseIndexes();
             localStorage.setItem('cases_v2', JSON.stringify(CASES));
@@ -8299,7 +8463,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
         // The Firebase module below initializes Firestore cloud sync.
         let cloudSyncTimer = null, lastCloudSnapshot = '';
         function cloudSnapshot() {
-            return JSON.stringify({ cases: CASES, DB: DB, feeData: feeData, nakalRecords: nakalRecords, ledgerData: ledgerData, billingLedger: billingLedger, courtAssignments: courtAssignments, auditLog: auditLog, caseProfiles: caseProfiles, compareCases: compareCases, nakalCourts: getNakalCourts(), disposedRecords: disposedRecords, nipRecords: nipRecords, nipTemplates: nipTemplates, nipSettings: nipSettings });
+            return JSON.stringify({ cases: CASES, DB: DB, feeData: feeData, nakalRecords: nakalRecords, ledgerData: ledgerData, billingLedger: billingLedger, courtAssignments: courtAssignments, auditLog: auditLog, caseProfiles: caseProfiles, compareCases: compareCases, nakalCourts: getNakalCourts(), disposedRecords: disposedRecords, nipRecords: nipRecords, nipTemplates: nipTemplates, nipSettings: nipSettings, workRegister: (window.WR && window.WR.snapshot()) || null });
         }
         function scheduleCloudSync() {
             if (!window._pinUnlocked || !window._fbReady) return;
@@ -8354,6 +8518,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                     if (cloud.nipSettings) nipSettings = Object.assign(nipSettings, cloud.nipSettings);
             if (Array.isArray(cloud.nakalCourts) && cloud.nakalCourts.length) localStorage.setItem('nakalCourtsV1', JSON.stringify(cloud.nakalCourts));
                     normalizeCaseIndexes();
+                    if (cloud.workRegister && window.WR) window.WR.apply(cloud.workRegister);
                     lastCloudSnapshot = cloudSnapshot();
                     saveAllData();
                     buildCourtGrid(); populateAllCaseFilters(); renderAllCases(); renderCauseList(); updateHomeStats();
@@ -8452,7 +8617,8 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                 ['dashboard', '📊', 'Dashboard'], ['activity', '📋', 'Activity'], ['compare', '🔎', 'Selected Cases'],
                 ['documents', '📁', 'Documents'], ['propertymap', '🗺️', 'Property Map'], ['fees', '💰', 'Fee Register'],
                 ['ledger', '📒', 'Client Ledger'], ['maintenance', '💳', 'Maintenance'],
-                ['nip', '📪', 'No Instruction Pursis'], ['disposed', '🗑️', 'Disposed Cases']
+                ['nip', '📪', 'No Instruction Pursis'], ['disposed', '🗑️', 'Disposed Cases'],
+                ['workregister', '📝', 'Work Register']
             ];
             g('preview-modal-title').textContent = '☰ All Tools';
             const card = (ico, txt, fn, act) => `<div class="home-card${act ? ' active' : ''}" role="button" tabindex="0" onclick="closeModal('m-preview');${fn}"><div class="ico">${ico}</div><div class="title">${txt}</div></div>`;
@@ -10247,6 +10413,454 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             if (CASES.length > 0) setTimeout(() => showToast('📋 ' + CASES.length + ' cases loaded'), 1000);
             document.getElementById('statusMsg').textContent = 'Ready — ' + CASES.length + ' cases loaded';
         });
+    </script>
+
+    <!-- ═══════════════════════════════════════════════════════════════════
+         WORK REGISTER — कामाची नोंदवही (day & time work diary)
+         ------------------------------------------------------------------
+         Self-contained module: same data model as the standalone page, but
+         every element id is prefixed `wr-`, all styling is scoped to
+         #view-workregister in the head, and the module publishes window.WR so
+         the register rides along with the MyCases 💾 Backup / Restore file and
+         the 🔒 Firebase cloud snapshot (snapshot / apply / replace / flush).
+         ═══════════════════════════════════════════════════════════════════ -->
+    <script>
+    (function () {
+        'use strict';
+
+        const KEY = 'work_register_v1';
+        const COLS = [
+            { c: 'rn', w: 42, h: '#', s: '' },
+            { c: 'ts', w: 112, h: 'तारीख / वेळ', e: 'Date &amp; Time', s: 'ts' },
+            { c: 'cat', w: 140, h: 'कामाचा प्रकार', e: 'Case Type', s: 'cat' },
+            { c: 'no', w: 120, h: 'कामाचा क्रमांक', e: 'Case No.', s: 'no' },
+            { c: 'client', w: 190, h: 'पक्षकाराचे नाव', e: 'Client Name', s: 'client' },
+            { c: 'work', w: 330, h: 'काम', e: 'Work', s: 'work' },
+            { c: 'st', w: 165, h: 'पूर्ण', e: 'Done / Status', s: 'st' },
+            { c: 'ac', w: 98, h: '', e: '', s: '' }
+        ];
+        const SEED_TYPES = ['R.C.S.', 'Spl. C.S.', 'R.C.C.', 'S.138 NI Act', 'P.W.D.V.', 'Cri. M.A.', 'M.C.A.', 'R.C.A.', 'Reg. Darkhast', 'Succession', 'Revenue Appeal', 'Cyber', 'Notice', 'Other'];
+        let S = { rows: [], w: {}, fs: 15, sort: null };
+        COLS.forEach(x => S.w[x.c] = x.w);
+        let undo = [], redo = [], last = '', F = { q: '', st: '', df: '', dt: '' }, tid;
+        // ids in the markup carry the wr- prefix so nothing can collide with the suite
+        const $ = id => document.getElementById('wr-' + id), tb = $('tb');
+        const view = () => document.getElementById('view-workregister');
+        const visible = () => { const v = view(); return !!(v && v.classList.contains('active')); };
+        const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+        const blank = () => ({ id: uid(), ts: 0, cat: '', no: '', client: '', work: '', st: '', dts: 0 });
+        const content = r => !!(r.cat || r.no || r.client || r.work || r.st);
+        const isBlank = r => !r.ts && !content(r);
+        const p2 = n => String(n).padStart(2, '0');
+        const dstr = ts => { const d = new Date(ts); return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear(); };
+        const tstr = ts => { const d = new Date(ts); let h = d.getHours(); const a = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return p2(h) + ':' + p2(d.getMinutes()) + ' ' + a; };
+        const full = ts => ts ? dstr(ts) + ' ' + tstr(ts) : '';
+        const fmt = ts => ts ? dstr(ts) + '<br>' + tstr(ts) : '';
+        const esc = s => String(s ?? '').replace(/[&<>"]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+        const cl = r => r.st === 'd' ? 'sd' : r.st === 'p' ? 'sp' : (r.work || '').trim() ? 'sn' : '';
+        const snap = () => JSON.stringify(S.rows);
+        const rowOf = tr => S.rows.find(x => x.id === tr.dataset.id);
+        const filtered = () => !!(F.q || F.st || F.df || F.dt);
+
+        /* ---------- persistence: this device + the office cloud snapshot ---------- */
+        function saveLocal() {
+            try { localStorage.setItem(KEY, JSON.stringify({ rows: S.rows, w: S.w, fs: S.fs })); $('sv').textContent = 'Saved ' + tstr(Date.now()); }
+            catch (e) { $('sv').textContent = 'Not saved – use Backup'; }
+        }
+        function persist() {
+            saveLocal();
+            // ride along with the MyCases cloud sync (debounced inside the app)
+            try { if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync(); } catch (e) {}
+        }
+        function persistSoon() { clearTimeout(tid); tid = setTimeout(persist, 400); }
+        function load() {
+            try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S.rows = d.rows || []; Object.assign(S.w, d.w || {}); S.fs = d.fs || 15; } } catch (e) {}
+            while (S.rows.length < 25) S.rows.push(blank());
+        }
+        function commit() {
+            const c = snap();
+            if (c !== last) { undo.push(last); if (undo.length > 100) undo.shift(); redo = []; last = c; persist(); }
+        }
+        function doUndo() { commit(); if (!undo.length) return; redo.push(snap()); S.rows = JSON.parse(undo.pop()); last = snap(); persist(); render(); }
+        function doRedo() { commit(); if (!redo.length) return; undo.push(snap()); S.rows = JSON.parse(redo.pop()); last = snap(); persist(); render(); }
+
+        /* ---------- cloud / backup hand-off (called by the MyCases app) ---------- */
+        function applyState(d) {
+            S.rows = JSON.parse(JSON.stringify(d.rows || []));
+            if (d.w && typeof d.w === 'object') COLS.forEach(x => { if (typeof d.w[x.c] === 'number') S.w[x.c] = d.w[x.c]; });
+            if (d.fs) S.fs = Math.min(24, Math.max(11, +d.fs || 15));
+            while (S.rows.length < 25) S.rows.push(blank());
+            last = snap();
+        }
+        // remote snapshot / live sync: adopt silently, never push back
+        function apply(d) {
+            if (!d || !Array.isArray(d.rows)) return false;
+            applyState(d); saveLocal(); undo = []; redo = []; render(); return true;
+        }
+        // restore from an imported MyCases backup — undoable like the old Restore button
+        function replace(d) {
+            if (!d || !Array.isArray(d.rows)) return false;
+            commit();
+            const before = snap();
+            applyState(d);
+            if (before !== snap()) { undo.push(before); if (undo.length > 100) undo.shift(); redo = []; }
+            persist(); render(); return true;
+        }
+
+        /* ---------- rendering ---------- */
+        function rowHTML(r, n) {
+            const stt = r.st === 'd' ? 'पूर्ण / Done<br>' + full(r.dts) : r.st === 'p' ? 'प्रलंबित / Pending' : '';
+            return `<tr data-id="${r.id}" class="${cl(r)}${isBlank(r) ? ' bl' : ''}">
+   <td class="rn">${n}</td>
+   <td class="dt" title="Double-click to re-stamp">${fmt(r.ts)}</td>
+   <td><input data-k="cat" list="wr-ct" value="${esc(r.cat)}" autocomplete="off"></td>
+   <td><input data-k="no" value="${esc(r.no)}" autocomplete="off"></td>
+   <td><textarea data-k="client" rows="1">${esc(r.client)}</textarea></td>
+   <td><textarea data-k="work" rows="1">${esc(r.work)}</textarea></td>
+   <td class="st"><div class="stb"><button tabindex="-1" class="pb ${r.st === 'p' ? 'on' : ''}" data-a="p">⏳ प्रलंबित</button><button tabindex="-1" class="db ${r.st === 'd' ? 'on' : ''}" data-a="d">✓ पूर्ण</button></div><div class="stt">${stt}</div></td>
+   <td class="ac"><button tabindex="-1" data-a="dup" title="Duplicate">⧉</button><button tabindex="-1" data-a="ins" title="Insert row below">＋</button><button tabindex="-1" data-a="del" title="Delete">✕</button></td>
+  </tr>`;
+        }
+        function fit(t) { t.style.height = 'auto'; t.style.height = Math.max(34, t.scrollHeight) + 'px'; }
+        function getView() {
+            let v = S.rows.slice();
+            if (filtered()) {
+                const q = F.q.toLowerCase();
+                const a = F.df ? new Date(F.df + 'T00:00:00').getTime() : 0;
+                const b = F.dt ? new Date(F.dt + 'T00:00:00').getTime() + 86399999 : Infinity;
+                v = v.filter(r => {
+                    if (isBlank(r)) return false;
+                    if (F.st === 'n' && r.st) return false;
+                    if (F.st === 'p' && r.st !== 'p') return false;
+                    if (F.st === 'd' && r.st !== 'd') return false;
+                    if (q && !(r.cat + ' ' + r.no + ' ' + r.client + ' ' + r.work + ' ' + full(r.ts)).toLowerCase().includes(q)) return false;
+                    if ((F.df || F.dt) && !(r.ts >= a && r.ts <= b)) return false;
+                    return true;
+                });
+            }
+            if (S.sort) {
+                const { k, dir } = S.sort;
+                v = v.map((r, i) => [r, i]).sort((x, y) => {
+                    const A = x[0], B = y[0];
+                    if (isBlank(A) !== isBlank(B)) return isBlank(A) ? 1 : -1;
+                    let c;
+                    if (k === 'ts') c = (A.ts || 0) - (B.ts || 0);
+                    else if (k === 'st') c = (A.st || '').localeCompare(B.st || '');
+                    else c = String(A[k] || '').localeCompare(String(B[k] || ''), undefined, { numeric: true, sensitivity: 'base' });
+                    return (c * dir) || (x[1] - y[1]);
+                }).map(x => x[0]);
+            }
+            return v;
+        }
+        function head() {
+            $('cg').innerHTML = COLS.map(x => `<col style="width:${S.w[x.c]}px">`).join('');
+            $('hr').innerHTML = COLS.map(x => {
+                const ar = S.sort && S.sort.k === x.s && x.s ? `<span class="ar">${S.sort.dir > 0 ? ' ▲' : ' ▼'}</span>` : '';
+                return `<th data-c="${x.c}" data-s="${x.s}">${x.h}${ar}${x.e ? `<small>${x.e}</small>` : ''}<span class="rz"></span></th>`;
+            }).join('');
+            $('tbl').style.width = COLS.reduce((a, x) => a + S.w[x.c], 0) + 'px';
+        }
+        function render() {
+            const v = view();
+            if (v) v.style.setProperty('--fs', S.fs + 'px');
+            head();
+            const rows = getView();
+            tb.innerHTML = rows.map((r, i) => rowHTML(r, i + 1)).join('');
+            tb.querySelectorAll('textarea').forEach(fit);
+            types(); sum();
+        }
+        function types() {
+            const set = new Set(SEED_TYPES);
+            // the office's own case types feed the Case Type dropdown
+            try { if (typeof CASES !== 'undefined' && Array.isArray(CASES)) CASES.forEach(c => { if (c && c.type_name) set.add(c.type_name); }); } catch (e) {}
+            S.rows.forEach(r => r.cat && set.add(r.cat));
+            $('ct').innerHTML = [...set].map(t => `<option value="${esc(t)}">`).join('');
+        }
+        function sum() {
+            const R = S.rows.filter(r => !isBlank(r));
+            const n = R.filter(r => !r.st && (r.work || '').trim()).length, p = R.filter(r => r.st === 'p').length, d = R.filter(r => r.st === 'd').length;
+            const t = `<span>एकूण / Total: <b>${R.length}</b></span><span class="n">काम / Work: <b>${n}</b></span><span class="pe">प्रलंबित / Pending: <b>${p}</b></span><span class="dn">पूर्ण / Done: <b>${d}</b></span>`;
+            $('sum').innerHTML = t + (filtered() ? `<span>दाखवले / Showing: <b>${tb.children.length}</b></span>` : '');
+            return { total: R.length, n, p, d };
+        }
+        function ensureBlank() {
+            let n = 0; for (let i = S.rows.length - 1; i >= 0 && isBlank(S.rows[i]); i--) n++;
+            while (n < 3) {
+                const r = blank(); S.rows.push(r); n++;
+                if (!filtered()) tb.insertAdjacentHTML('beforeend', rowHTML(r, tb.children.length + 1));
+            }
+        }
+        function refreshRow(tr, r) {
+            const n = tr.querySelector('.rn').textContent;
+            tr.outerHTML = rowHTML(r, n);
+            tb.querySelectorAll('textarea').forEach(fit);
+        }
+
+        /* ---------- cell events ---------- */
+        tb.addEventListener('focusin', e => {
+            const t = e.target; if (!t.dataset.k) return;
+            const tr = t.closest('tr'), r = rowOf(tr); if (!r) return;
+            if (!r.ts) { r.ts = Date.now(); tr.querySelector('.dt').innerHTML = fmt(r.ts); tr.classList.remove('bl'); ensureBlank(); persistSoon(); }
+        });
+        tb.addEventListener('focusout', e => {
+            const t = e.target; if (t.dataset && t.dataset.k) {
+                const tr = t.closest('tr'), r = rowOf(tr);
+                const to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('tr') : null;
+                if (r && to !== tr && !content(r) && r.ts) { r.ts = 0; tr.querySelector('.dt').innerHTML = ''; tr.classList.add('bl'); }
+                commit(); types(); sum();
+            }
+        });
+        tb.addEventListener('input', e => {
+            const t = e.target, k = t.dataset.k; if (!k) return;
+            const tr = t.closest('tr'), r = rowOf(tr);
+            r[k] = t.value;
+            if (!r.ts) { r.ts = Date.now(); tr.querySelector('.dt').innerHTML = fmt(r.ts); ensureBlank(); }
+            tr.className = cl(r);
+            if (t.tagName === 'TEXTAREA') fit(t);
+            persistSoon(); sum();
+        });
+        tb.addEventListener('dblclick', e => {
+            const td = e.target.closest('td.dt'); if (!td) return;
+            const tr = td.parentElement, r = rowOf(tr);
+            if (confirm('Re-stamp this row with the current date & time?')) { commit(); r.ts = Date.now(); td.innerHTML = fmt(r.ts); commit(); }
+        });
+        tb.addEventListener('click', e => {
+            const b = e.target.closest('button[data-a]'); if (!b) return;
+            const tr = b.closest('tr'), r = rowOf(tr), a = b.dataset.a;
+            commit();
+            if (a === 'p' || a === 'd') {
+                if (!r.ts) r.ts = Date.now();
+                if (r.st === a) { r.st = ''; r.dts = 0; } else { r.st = a; r.dts = a === 'd' ? Date.now() : 0; }
+                commit(); refreshRow(tr, r); ensureBlank(); sum();
+            } else if (a === 'dup') {
+                const c = Object.assign(blank(), { ts: Date.now(), cat: r.cat, no: r.no, client: r.client, work: r.work });
+                S.rows.splice(S.rows.indexOf(r) + 1, 0, c); commit(); render();
+            } else if (a === 'ins') {
+                const c = blank(); S.rows.splice(S.rows.indexOf(r) + 1, 0, c); commit(); render();
+                const el = tb.querySelector(`tr[data-id="${c.id}"] [data-k="cat"]`); if (el) el.focus();
+            } else if (a === 'del') {
+                if (content(r) && !confirm('Delete this row?')) return;
+                S.rows.splice(S.rows.indexOf(r), 1); ensureBlank(); commit(); render();
+            }
+        });
+        function move(el, dy) {
+            const tr = el.closest('tr'), sib = dy > 0 ? tr.nextElementSibling : tr.previousElementSibling;
+            if (!sib) return; const t = sib.querySelector(`[data-k="${el.dataset.k}"]`);
+            if (t) { t.focus(); if (t.select) t.select(); }
+        }
+        tb.addEventListener('keydown', e => {
+            const t = e.target, k = t.dataset.k; if (!k) return;
+            const ta = t.tagName === 'TEXTAREA';
+            if (e.key === 'Enter') {
+                if (ta && (e.altKey)) { e.preventDefault(); t.setRangeText('\n', t.selectionStart, t.selectionEnd, 'end'); t.dispatchEvent(new Event('input', { bubbles: true })); return; }
+                if (ta && e.shiftKey) return;
+                e.preventDefault(); move(t, 1);
+            } else if (e.key === 'ArrowDown') {
+                if (ta && t.selectionEnd < t.value.length) return; e.preventDefault(); move(t, 1);
+            } else if (e.key === 'ArrowUp') {
+                if (ta && t.selectionStart > 0) return; e.preventDefault(); move(t, -1);
+            } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+                e.preventDefault();
+                const tr = t.closest('tr'), prev = tr.previousElementSibling; if (!prev) return;
+                const s = prev.querySelector(`[data-k="${k}"]`); if (s) { t.value = s.value; t.dispatchEvent(new Event('input', { bubbles: true })); }
+            }
+        });
+        // undo / redo — only while this screen is the one on top
+        document.addEventListener('keydown', e => {
+            const tg = e.target.tagName; if (tg === 'INPUT' || tg === 'TEXTAREA' || tg === 'SELECT') return;
+            if (!visible()) return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? doRedo() : doUndo(); }
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
+        });
+        tb.addEventListener('paste', e => {
+            const t = e.target, k = t.dataset.k; if (!k) return;
+            const txt = (e.clipboardData || window.clipboardData).getData('text').replace(/\r/g, '').replace(/\n$/, '');
+            if (!/[\t\n]/.test(txt)) return;
+            e.preventDefault(); commit();
+            const lines = txt.split('\n').map(l => l.split('\t'));
+            const ks = ['cat', 'no', 'client', 'work'], ci = ks.indexOf(k);
+            const ids = [...tb.querySelectorAll('tr')].map(tr => tr.dataset.id);
+            const ri = ids.indexOf(t.closest('tr').dataset.id);
+            lines.forEach((cells, i) => {
+                let r = S.rows.find(x => x.id === ids[ri + i]);
+                if (!r) { r = blank(); S.rows.push(r); }
+                cells.forEach((c, j) => { if (ks[ci + j]) r[ks[ci + j]] = c.trim(); });
+                if (!r.ts) r.ts = Date.now();
+            });
+            ensureBlank(); commit(); render();
+        });
+
+        /* ---------- header: sort & resize ---------- */
+        $('hr').addEventListener('click', e => {
+            if (e.target.classList.contains('rz')) return;
+            const th = e.target.closest('th'); if (!th || !th.dataset.s) return;
+            const k = th.dataset.s;
+            if (!S.sort || S.sort.k !== k) S.sort = { k, dir: 1 }; else if (S.sort.dir === 1) S.sort = { k, dir: -1 }; else S.sort = null;
+            render();
+        });
+        $('hr').addEventListener('pointerdown', e => {
+            if (!e.target.classList.contains('rz')) return;
+            e.preventDefault(); e.stopPropagation();
+            const th = e.target.closest('th'), c = th.dataset.c, x0 = e.clientX, w0 = S.w[c];
+            const ci = COLS.findIndex(z => z.c === c);
+            const mv = ev => {
+                S.w[c] = Math.max(40, w0 + ev.clientX - x0);
+                $('cg').children[ci].style.width = S.w[c] + 'px';
+                $('tbl').style.width = COLS.reduce((a, z) => a + S.w[z.c], 0) + 'px';
+                tb.querySelectorAll('textarea').forEach(fit);
+            };
+            const up = () => { document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); persist(); };
+            document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up);
+        });
+
+        /* ---------- toolbar ---------- */
+        $('b_add').onclick = () => { commit(); const r = blank(); S.rows.push(r); commit(); render(); const el = tb.querySelector(`tr[data-id="${r.id}"] [data-k="cat"]`); if (el) { el.focus(); el.scrollIntoView({ block: 'center' }); } };
+        $('b_add10').onclick = () => { commit(); for (let i = 0; i < 10; i++) S.rows.push(blank()); commit(); render(); };
+        $('b_undo').onclick = doUndo; $('b_redo').onclick = doRedo;
+        $('q').oninput = e => { F.q = e.target.value.trim(); render(); };
+        $('fs').onchange = e => { F.st = e.target.value; render(); };
+        $('df').onchange = e => { F.df = e.target.value; render(); };
+        $('dt').onchange = e => { F.dt = e.target.value; render(); };
+        $('b_reset').onclick = () => { F = { q: '', st: '', df: '', dt: '' }; S.sort = null; $('q').value = ''; $('fs').value = ''; $('df').value = ''; $('dt').value = ''; render(); };
+        $('b_fm').onclick = () => { S.fs = Math.max(11, S.fs - 1); render(); persist(); };
+        $('b_fp').onclick = () => { S.fs = Math.min(24, S.fs + 1); render(); persist(); };
+        $('b_clr').onclick = () => { if (confirm('Clear ALL rows? (You can still press Undo.)')) { commit(); S.rows = []; while (S.rows.length < 25) S.rows.push(blank()); commit(); render(); } };
+
+        /* ---------- print / PDF (own A4 landscape document, like every other screen) ---------- */
+        function printHTML() {
+            const rows = outRows();
+            const s = sum();
+            const bg = r => r.st === 'd' ? '#c6e9c4' : r.st === 'p' ? '#fff2a8' : (r.work || '').trim() ? '#dff1fb' : '#ffffff';
+            const cell = v => esc(v).replace(/\n/g, '<br>');
+            const body = rows.map((r, i) => `<tr style="background:${bg(r)}">
+        <td class="rn">${i + 1}</td><td>${cell(full(r.ts))}</td><td>${cell(r.cat)}</td><td>${cell(r.no)}</td>
+        <td>${cell(r.client)}</td><td>${cell(r.work)}</td>
+        <td>${r.st === 'd' ? 'पूर्ण / Done' + (r.dts ? '<br>' + full(r.dts) : '') : r.st === 'p' ? 'प्रलंबित / Pending' : ''}</td></tr>`).join('')
+                || '<tr><td colspan="7" style="text-align:center;padding:14px">No entries</td></tr>';
+            return `<!doctype html><html lang="mr"><head><meta charset="utf-8"><title>कामाची नोंदवही – Work Register</title><style>
+@page{size:A4 landscape;margin:9mm}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{margin:0;background:#fff;color:#000;font:11px Arial,'Segoe UI','Noto Sans Devanagari','Mangal',sans-serif}
+h1{font-size:16px;margin:0 0 2px}
+.sub{font-size:10px;color:#444;margin-bottom:5px}
+.tot{font-size:10px;margin-bottom:5px}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid #777;padding:4px 5px;vertical-align:top;text-align:left}
+th{background:#e7eaf0;font-size:10px}
+td.rn{text-align:center;width:26px;color:#444}
+tr{break-inside:avoid}
+</style></head><body>
+<h1>कामाची नोंदवही – Work Register</h1>
+<div class="sub">Adv. Indrajit Vasant Chavan · Ichalkaranji · Printed ${full(Date.now())}${filtered() ? ' · filtered view' : ''}</div>
+<div class="tot">एकूण / Total <b>${s.total}</b> &nbsp;·&nbsp; काम / Work <b>${s.n}</b> &nbsp;·&nbsp; प्रलंबित / Pending <b>${s.p}</b> &nbsp;·&nbsp; पूर्ण / Done <b>${s.d}</b></div>
+<table><thead><tr><th>#</th><th>तारीख / वेळ<br>Date &amp; Time</th><th>कामाचा प्रकार<br>Case Type</th><th>कामाचा क्रमांक<br>Case No.</th><th>पक्षकाराचे नाव<br>Client Name</th><th>काम<br>Work</th><th>पूर्ण<br>Done / Status</th></tr></thead><tbody>${body}</tbody></table>
+</body></html>`;
+        }
+        function framePrint(html) {
+            const f = document.createElement('iframe');
+            f.style.cssText = 'position:fixed;left:-10000px;top:0;width:1100px;height:800px;border:0;pointer-events:none;';
+            f.setAttribute('aria-hidden', 'true');
+            document.body.appendChild(f);
+            const doc = f.contentDocument || f.contentWindow.document;
+            doc.open(); doc.write(html); doc.close();
+            setTimeout(() => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch (e) {} }, 350);
+        }
+        function printDoc() {
+            const html = printHTML();
+            try { if (typeof window.openPrint === 'function') { window.openPrint(html); return; } } catch (e) {}
+            framePrint(html);
+        }
+
+        /* ---------- export / import / backup ---------- */
+        function dl(name, data, type) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1500); }
+        const stLabel = r => r.st === 'd' ? 'Done' : r.st === 'p' ? 'Pending' : '';
+        const outRows = () => getView().filter(r => !isBlank(r));
+        const fname = ext => 'Work_Register_' + dstr(Date.now()).replace(/\//g, '-') + '.' + ext;
+        $('b_xls').onclick = () => {
+            const bg = r => r.st === 'd' ? '#C6E9C4' : r.st === 'p' ? '#FFF2A8' : (r.work || '').trim() ? '#DFF1FB' : '#FFFFFF';
+            const H = ['Sr.', 'Date & Time', 'Case Type', 'Case No.', 'Client Name', 'Work', 'Status', 'Completed On'];
+            let h = '<html xmlns:x="urn:schemas-microsoft-com:office:excel"><head><meta charset="utf-8"></head><body><table border="1" style="border-collapse:collapse;font-family:Calibri,Mangal,sans-serif">';
+            h += '<tr>' + H.map(x => `<th bgcolor="#E7EAF0">${x}</th>`).join('') + '</tr>';
+            outRows().forEach((r, i) => {
+                const c = bg(r);
+                const cells = [i + 1, full(r.ts), r.cat, r.no, r.client, r.work, stLabel(r), full(r.dts)];
+                h += '<tr>' + cells.map((v, j) => `<td bgcolor="${c}" style="vertical-align:top;white-space:normal;${j === 3 ? "mso-number-format:'\\@';" : ''}">${esc(v).replace(/\n/g, '<br>')}</td>`).join('') + '</tr>';
+            });
+            h += '</table></body></html>';
+            dl(fname('xls'), h, 'application/vnd.ms-excel');
+        };
+        $('b_csv').onclick = () => {
+            const q = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
+            const rows = [['Date & Time', 'Case Type', 'Case No.', 'Client Name', 'Work', 'Status', 'Completed On']].concat(
+                outRows().map(r => [full(r.ts), r.cat, r.no, r.client, r.work, stLabel(r), full(r.dts)]));
+            dl(fname('csv'), '\ufeff' + rows.map(r => r.map(q).join(',')).join('\r\n'), 'text/csv');
+        };
+        function parseCSV(t) {
+            const out = []; let row = [], f = '', q = false;
+            t = t.replace(/^\ufeff/, '');
+            for (let i = 0; i < t.length; i++) {
+                const c = t[i];
+                if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+                else if (c === '"') q = true;
+                else if (c === ',') { row.push(f); f = ''; }
+                else if (c === '\n') { row.push(f); out.push(row); row = []; f = ''; }
+                else if (c !== '\r') f += c;
+            }
+            if (f || row.length) { row.push(f); out.push(row); }
+            return out;
+        }
+        function parseDT(s) {
+            const m = /(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})(?:\s+(\d{1,2}):(\d{2})\s*(AM|PM)?)?/i.exec(s || '');
+            if (!m) return 0;
+            let h = +(m[4] || 0); const ap = (m[6] || '').toUpperCase();
+            if (ap === 'PM' && h < 12) h += 12; if (ap === 'AM' && h === 12) h = 0;
+            return new Date(+m[3], +m[2] - 1, +m[1], h, +(m[5] || 0)).getTime();
+        }
+        $('b_imp').onclick = () => $('f_csv').click();
+        $('f_csv').onchange = e => {
+            const fl = e.target.files[0]; if (!fl) return; const rd = new FileReader();
+            rd.onload = () => {
+                let rows = parseCSV(rd.result).filter(r => r.some(x => x.trim()));
+                if (rows.length && /date|तारीख/i.test(rows[0][0])) rows.shift();
+                commit();
+                while (S.rows.length && isBlank(S.rows[S.rows.length - 1])) S.rows.pop();
+                rows.forEach(c => {
+                    const r = blank();
+                    r.ts = parseDT(c[0]) || Date.now(); r.cat = (c[1] || '').trim(); r.no = (c[2] || '').trim(); r.client = (c[3] || '').trim(); r.work = (c[4] || '').trim();
+                    const s = (c[5] || '');
+                    if (/done|पूर्ण/i.test(s)) { r.st = 'd'; r.dts = parseDT(c[6]) || Date.now(); } else if (/pend|प्रलंबित/i.test(s)) r.st = 'p';
+                    S.rows.push(r);
+                });
+                ensureBlank(); while (S.rows.length < 25) S.rows.push(blank());
+                commit(); render();
+            };
+            rd.readAsText(fl, 'utf-8'); e.target.value = '';
+        };
+        $('b_bak').onclick = () => { commit(); dl('work_register_backup.json', JSON.stringify({ rows: S.rows }), 'application/json'); };
+        $('b_res').onclick = () => $('f_json').click();
+        $('f_json').onchange = e => {
+            const fl = e.target.files[0]; if (!fl) return; const rd = new FileReader();
+            rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d.rows)) throw 0; replace(d); } catch (x) { alert('Invalid backup file'); } };
+            rd.readAsText(fl); e.target.value = '';
+        };
+
+        /* ---------- boot ---------- */
+        load(); last = snap();
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => { try { render(); } catch (e) { console.error('Work register', e); } });
+        } else { render(); }
+
+        /* ---------- public API used by the MyCases app ---------- */
+        window.WR = {
+            show: () => { try { render(); } catch (e) { console.error('Work register', e); } },
+            print: printDoc,
+            snapshot: () => ({ rows: JSON.parse(JSON.stringify(S.rows)), w: Object.assign({}, S.w), fs: S.fs }),
+            apply: apply,
+            replace: replace,
+            flush: () => { if (tid) { clearTimeout(tid); tid = null; saveLocal(); } },
+            count: () => S.rows.filter(r => !isBlank(r)).length
+        };
+    })();
     </script>
 
     <!-- Firebase Realtime Database cloud sync with 6-digit PIN lock. -->
