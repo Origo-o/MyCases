@@ -23,6 +23,7 @@
     { "name": "Cause List", "short_name": "Cause List", "url": "./index.html#causelist", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "All Cases", "short_name": "Cases", "url": "./index.html#allcases", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
     { "name": "Nakal Application", "short_name": "Nakal", "url": "./index.html#nakal", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
-    { "name": "No Instruction Pursis", "short_name": "Pursis", "url": "./index.html#nip", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+    { "name": "No Instruction Pursis", "short_name": "Pursis", "url": "./index.html#nip", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Work Register", "short_name": "Work", "url": "./index.html#workregister", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }

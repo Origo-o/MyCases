@@ -1,7 +1,8 @@
 # MyCases — Legal Suite (Adv. Indrajit Vasant Chavan)
 
 Single-file office app for case tracking, cause lists, fees/bills, Nakal (प्रमाणित नकल)
-applications and limitation calculators. Everything lives in `index.html`; data is kept in
+applications, limitation calculators and a day-wise Work Register (कामाची नोंदवही).
+Everything lives in `index.html`; data is kept in
 `localStorage` and mirrored to Firebase Realtime Database.
 
 ## Running it
@@ -47,7 +48,7 @@ Phone-specific details:
 
 ### Deep links
 
-`index.html#causelist`, `#allcases`, `#nip`, `#disposed`, `#nakal`, `#billing` … open that
+`index.html#causelist`, `#allcases`, `#nip`, `#disposed`, `#workregister`, `#nakal`, `#billing` … open that
 screen directly, and the current screen is kept in the address bar. This is what the launcher
 shortcuts in `manifest.webmanifest` point at.
 
@@ -118,6 +119,43 @@ app, with a record of every one issued.
 * Printing the register: **🗂️ Print Register** on the NIP screen lists notices sent with dates,
   channel used and the reply deadline.
 
+## Work Register (कामाची नोंदवही)
+
+**📝 Work Register** is the day-book: one row per piece of work with the date *and* time it was
+entered, the case type, case number, client, the work itself and a ⏳ Pending / ✓ पूर्ण Done
+toggle. It lives in `index.html` as its own screen (`#workregister`) — menu bar, home grid,
+☰ Tools sheet and the PWA shortcut all reach it.
+
+* Click or type in any cell and the row stamps itself; double-click the stamp to re-stamp.
+  **Enter / ↑ ↓** move between rows, **Alt+Enter** breaks a line, **Ctrl+D** fills down, and a
+  block copied from Excel pastes straight into the grid. Headings sort and drag-resize.
+* Rows tint by state — blue *work entered*, yellow *pending*, green *done* — and the summary
+  line counts total / work / pending / done. Search, status and From–To date filters narrow the
+  view; **PDF / Print** (A4 landscape), **Excel** and **CSV** export what is on screen, and
+  **Import CSV** brings a spreadsheet back in.
+* **Case Type** is a datalist seeded from the office's own `CASES` types, so the register speaks
+  the same vocabulary as All Cases.
+
+### Backup, sync and portability
+
+The register is deliberately wired into the same portability the rest of MyCases already has:
+
+* it keeps its own `work_register_v1` localStorage key (the same key the standalone page used,
+  so existing entries carry over untouched);
+* every edit also arms the app's cloud sync — `window.WR.snapshot()` travels inside the
+  Firebase snapshot (`workRegister`), and a remote snapshot is adopted back through
+  `window.WR.apply()`, so two devices see the same day-book;
+* 🔧 **Backup → Download** embeds `workRegister` in the JSON, and both import paths (file upload
+  and paste) restore it through `restoreWorkRegister()` / `window.WR.replace()` — the restore is
+  undoable, like the register's own **Restore** button;
+* 🔒 **Ctrl+S / Save all** flushes pending edits first (`window.WR.flush()`).
+
+The screen exposes `window.WR` — `show()`, `print()`, `snapshot()`, `apply()`, `replace()`,
+`flush()` and `count()` — and every element id is prefixed `wr-` with all CSS scoped to
+`#view-workregister`, so the register's styling never leaks into the legacy desktop theme (or
+out of it). Printing goes through the app's usual `openPrint()` document rather than the page's
+print stylesheet.
+
 ## Files
 
 | File | Purpose |
@@ -149,4 +187,6 @@ implicitly applied to individual bills; their amounts are identified separately.
 collections remain separate and are available in the Unified view. Billing is stored in
 the existing `billingLedgerV1` data and included in the existing backup/cloud sync.
 
-Run the billing regression checks with `node tests/billing.test.js`.
+Run the regression checks with `node tests/billing.test.js`, `node tests/nip.test.js`
+and `node tests/workregister.test.js` (Work Register screen, scoped styles and its
+backup / cloud-snapshot hand-off).
