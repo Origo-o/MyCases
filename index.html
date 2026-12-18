@@ -3467,6 +3467,7 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                             <button id="wr-b_imp">Import CSV</button>
                             <button id="wr-b_bak">Backup</button>
                             <button id="wr-b_res">Restore</button>
+                            <button id="wr-b_rec" title="Bring back the copy this device held before the last cloud update">↩ Recover</button>
                             <button id="wr-b_fm">A−</button><button id="wr-b_fp">A+</button>
                             <button class="d" id="wr-b_clr">Clear all</button>
                             <input type="file" id="wr-f_csv" accept=".csv,.txt" style="display:none">
@@ -3493,6 +3494,8 @@ body { -webkit-tap-highlight-color: transparent; font-family: 'Segoe UI', 'Helve
                             <span style="background:var(--done);padding:1px 8px;border-radius:4px">Done</span><br>
                             <b>Backup &amp; sync:</b> this register is saved on this device and travels with the MyCases
                             🔒 cloud snapshot and 💾 Backup / Restore, so the day's work is portable with the rest of the office data.
+                            Every copy carries a revision, so an older copy from another device can never overwrite newer
+                            entries — and if one ever does, <b>↶ Undo</b> or <b>↩ Recover</b> brings them straight back.
                         </div>
                     </div>
                     <datalist id="wr-ct"></datalist>
@@ -10440,7 +10443,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             { c: 'ac', w: 98, h: '', e: '', s: '' }
         ];
         const SEED_TYPES = ['R.C.S.', 'Spl. C.S.', 'R.C.C.', 'S.138 NI Act', 'P.W.D.V.', 'Cri. M.A.', 'M.C.A.', 'R.C.A.', 'Reg. Darkhast', 'Succession', 'Revenue Appeal', 'Cyber', 'Notice', 'Other'];
-        let S = { rows: [], w: {}, fs: 15, sort: null };
+        let S = { rows: [], w: {}, fs: 15, sort: null, rev: 0, updatedAt: 0 };
         COLS.forEach(x => S.w[x.c] = x.w);
         let undo = [], redo = [], last = '', F = { q: '', st: '', df: '', dt: '' }, tid;
         // ids in the markup carry the wr- prefix so nothing can collide with the suite
@@ -10463,19 +10466,51 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
         const filtered = () => !!(F.q || F.st || F.df || F.dt);
 
         /* ---------- persistence: this device + the office cloud snapshot ---------- */
+        // ── revision guard ─────────────────────────────────────────────────────
+        // The register travels inside the office's single last-writer-wins cloud
+        // blob, so every copy carries a revision. A copy is adopted only when it
+        // is strictly newer — or, at the same revision, when it holds at least as
+        // many entries — so a stale or empty copy held by a backgrounded device
+        // can never wipe what this device has typed. (The first version adopted
+        // whatever arrived and cleared the undo stack while doing it.)
+        const PREV_KEY = KEY + '_prev';
+        const filled = rows => (rows || []).filter(r => !isBlank(r)).length;
+        // identity of the register's *content*: row ids are random and blank
+        // filler rows are re-generated, so neither may make two identical
+        // registers look different to the sync loop (that would ping-pong writes)
+        const keyOf = o => JSON.stringify([o.fs || S.fs, o.w || S.w,
+            (o.rows || []).filter(r => !isBlank(r)).map(r => [r.ts, r.cat, r.no, r.client, r.work, r.st, r.dts])]);
+        const contentKey = () => keyOf(S);
+        let touched = contentKey();
+        function bump() { S.rev = (+S.rev || 0) + 1; S.updatedAt = Date.now(); touched = contentKey(); }
+        function touch() { if (contentKey() === touched) return; bump(); }
+        // one generation of whatever this device holds, kept before every remote
+        // apply / restore, so a bad sync is always one click from being undone
+        function savePrev() {
+            if (!filled(S.rows)) return;
+            try { localStorage.setItem(PREV_KEY, JSON.stringify({ rows: S.rows, w: S.w, fs: S.fs, rev: +S.rev || 0, updatedAt: +S.updatedAt || 0, at: Date.now() })); } catch (e) {}
+        }
+        function note(action, detail) {
+            try { if (typeof window.audit === 'function') window.audit(action, detail); } catch (e) {}
+        }
         function saveLocal() {
-            try { localStorage.setItem(KEY, JSON.stringify({ rows: S.rows, w: S.w, fs: S.fs })); $('sv').textContent = 'Saved ' + tstr(Date.now()); }
+            try { localStorage.setItem(KEY, JSON.stringify({ rows: S.rows, w: S.w, fs: S.fs, rev: +S.rev || 0, updatedAt: +S.updatedAt || 0 })); $('sv').textContent = 'Saved ' + tstr(Date.now()); }
             catch (e) { $('sv').textContent = 'Not saved – use Backup'; }
         }
         function persist() {
+            touch();
             saveLocal();
             // ride along with the MyCases cloud sync (debounced inside the app)
             try { if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync(); } catch (e) {}
         }
         function persistSoon() { clearTimeout(tid); tid = setTimeout(persist, 400); }
         function load() {
-            try { const d = JSON.parse(localStorage.getItem(KEY) || 'null'); if (d) { S.rows = d.rows || []; Object.assign(S.w, d.w || {}); S.fs = d.fs || 15; } } catch (e) {}
+            try {
+                const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+                if (d) { S.rows = d.rows || []; Object.assign(S.w, d.w || {}); S.fs = d.fs || 15; S.rev = +d.rev || 0; S.updatedAt = +d.updatedAt || 0; }
+            } catch (e) {}
             while (S.rows.length < 25) S.rows.push(blank());
+            touched = contentKey();
         }
         function commit() {
             const c = snap();
@@ -10490,21 +10525,63 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
             if (d.w && typeof d.w === 'object') COLS.forEach(x => { if (typeof d.w[x.c] === 'number') S.w[x.c] = d.w[x.c]; });
             if (d.fs) S.fs = Math.min(24, Math.max(11, +d.fs || 15));
             while (S.rows.length < 25) S.rows.push(blank());
+            S.rev = +d.rev || 0;
+            S.updatedAt = +d.updatedAt || 0;
+            touched = contentKey();
             last = snap();
         }
-        // remote snapshot / live sync: adopt silently, never push back
+        // true when `d` must NOT replace what this device already holds
+        function isStale(d) {
+            const rr = +d.rev || 0;
+            if (rr > S.rev) return false;                 // remote is newer → adopt
+            if (rr < S.rev) return true;                  // remote is behind → keep local
+            const rn = filled(d.rows), ln = filled(S.rows);
+            if (rn !== ln) return rn < ln;                // same revision: never shrink the register
+            return (+d.updatedAt || 0) < (+S.updatedAt || 0);
+        }
+        // Remote snapshot / live sync.
+        //  · a stale copy is rejected outright — the normal sync loop then pushes
+        //    our newer copy straight back, so both devices converge on the truth;
+        //  · a copy we do accept lands on the undo stack instead of destroying it,
+        //    and the rows it replaces are saved to localStorage first (↩ Recover).
+        let lastReject = '';
         function apply(d) {
             if (!d || !Array.isArray(d.rows)) return false;
-            applyState(d); saveLocal(); undo = []; redo = []; render(); return true;
+            if (isStale(d)) {
+                // note it once per rejected copy, not once per retry, so a device
+                // that keeps pushing an old blob cannot flood the Activity log
+                const rk = (+d.rev || 0) + ':' + (+d.updatedAt || 0);
+                if (lastReject !== rk) {
+                    lastReject = rk;
+                    note('Work Register sync', 'older copy from another device ignored (rev ' + (+d.rev || 0) + ' vs ' + (+S.rev || 0) + ')');
+                }
+                try { if (typeof window.scheduleCloudSync === 'function') window.scheduleCloudSync(); } catch (e) {}
+                return false;
+            }
+            const before = snap();
+            const changed = contentKey() !== keyOf(d);
+            if (changed) savePrev();
+            applyState(d);
+            if (changed) { undo.push(before); if (undo.length > 100) undo.shift(); }
+            saveLocal(); render();
+            if (changed) note('Work Register synced', filled(S.rows) + ' entries received from the office cloud');
+            return true;
         }
-        // restore from an imported MyCases backup — undoable like the old Restore button
+        // restore from an imported MyCases backup / the ↩ Recover button —
+        // always undoable, and always stamped as a fresh revision so it wins
         function replace(d) {
             if (!d || !Array.isArray(d.rows)) return false;
             commit();
+            savePrev();
             const before = snap();
+            const keepRev = Math.max(+S.rev || 0, +d.rev || 0);
             applyState(d);
+            S.rev = keepRev;
             if (before !== snap()) { undo.push(before); if (undo.length > 100) undo.shift(); redo = []; }
-            persist(); render(); return true;
+            bump();
+            persist(); render();
+            note('Work Register restored', filled(S.rows) + ' entries from a backup');
+            return true;
         }
 
         /* ---------- rendering ---------- */
@@ -10724,7 +10801,7 @@ If instructions, papers and the outstanding dues are not supplied by {{replyBy}}
         $('b_reset').onclick = () => { F = { q: '', st: '', df: '', dt: '' }; S.sort = null; $('q').value = ''; $('fs').value = ''; $('df').value = ''; $('dt').value = ''; render(); };
         $('b_fm').onclick = () => { S.fs = Math.max(11, S.fs - 1); render(); persist(); };
         $('b_fp').onclick = () => { S.fs = Math.min(24, S.fs + 1); render(); persist(); };
-        $('b_clr').onclick = () => { if (confirm('Clear ALL rows? (You can still press Undo.)')) { commit(); S.rows = []; while (S.rows.length < 25) S.rows.push(blank()); commit(); render(); } };
+        $('b_clr').onclick = () => { if (confirm('Clear ALL rows? (You can still press Undo.)')) { commit(); savePrev(); S.rows = []; while (S.rows.length < 25) S.rows.push(blank()); commit(); render(); } };
 
         /* ---------- print / PDF (own A4 landscape document, like every other screen) ---------- */
         function printHTML() {
@@ -10836,8 +10913,19 @@ tr{break-inside:avoid}
             };
             rd.readAsText(fl, 'utf-8'); e.target.value = '';
         };
-        $('b_bak').onclick = () => { commit(); dl('work_register_backup.json', JSON.stringify({ rows: S.rows }), 'application/json'); };
+        $('b_bak').onclick = () => { commit(); dl('work_register_backup.json', JSON.stringify({ rows: S.rows, w: S.w, fs: S.fs, rev: +S.rev || 0, updatedAt: +S.updatedAt || 0 }), 'application/json'); };
         $('b_res').onclick = () => $('f_json').click();
+        // ↩ Recover — the copy this device held before the last cloud update that
+        // changed the register. Written automatically by savePrev(); one click to
+        // bring it back, ↶ Undo (or ↩ Recover again) to go the other way.
+        $('b_rec').onclick = () => {
+            let p = null;
+            try { p = JSON.parse(localStorage.getItem(PREV_KEY) || 'null'); } catch (e) {}
+            if (!p || !Array.isArray(p.rows)) { alert('No previous copy on this device yet.\n\nOne is kept here automatically before every cloud update that changes the register.'); return; }
+            const n = filled(p.rows);
+            if (!confirm('Bring back the previous copy of this register (' + n + ' entr' + (n === 1 ? 'y' : 'ies') + ')?\n\n↶ Undo takes you forward again.')) return;
+            replace(p);
+        };
         $('f_json').onchange = e => {
             const fl = e.target.files[0]; if (!fl) return; const rd = new FileReader();
             rd.onload = () => { try { const d = JSON.parse(rd.result); if (!Array.isArray(d.rows)) throw 0; replace(d); } catch (x) { alert('Invalid backup file'); } };
@@ -10854,11 +10942,15 @@ tr{break-inside:avoid}
         window.WR = {
             show: () => { try { render(); } catch (e) { console.error('Work register', e); } },
             print: printDoc,
-            snapshot: () => ({ rows: JSON.parse(JSON.stringify(S.rows)), w: Object.assign({}, S.w), fs: S.fs }),
+            snapshot: () => ({ rows: JSON.parse(JSON.stringify(S.rows)), w: Object.assign({}, S.w), fs: S.fs, rev: +S.rev || 0, updatedAt: +S.updatedAt || 0 }),
             apply: apply,
             replace: replace,
-            flush: () => { if (tid) { clearTimeout(tid); tid = null; saveLocal(); } },
-            count: () => S.rows.filter(r => !isBlank(r)).length
+            flush: () => { if (tid) { clearTimeout(tid); tid = null; persist(); } },
+            count: () => S.rows.filter(r => !isBlank(r)).length,
+            rev: () => +S.rev || 0,
+            undo: doUndo,
+            redo: doRedo,
+            undoCount: () => undo.length
         };
     })();
     </script>

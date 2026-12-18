@@ -150,8 +150,29 @@ The register is deliberately wired into the same portability the rest of MyCases
   undoable, like the register's own **Restore** button;
 * 🔒 **Ctrl+S / Save all** flushes pending edits first (`window.WR.flush()`).
 
+### Revision guard (why a second device cannot wipe the first)
+
+The office sync is a single last-writer-wins blob, so folding the register into it would
+otherwise let any device's copy replace every other device's. The register therefore carries
+`rev` + `updatedAt` inside its snapshot:
+
+* `window.WR.apply()` adopts a copy only when it is **strictly newer**, or at the same `rev`
+  when it holds **at least as many entries** — so an older copy, or an empty one from a
+  backgrounded tab, is rejected outright. A rejected copy immediately re-arms the sync loop,
+  which pushes this device's newer copy back, and both devices converge on the truth.
+* An accepted copy **lands on the undo stack** instead of clearing it, and the rows it replaces
+  are written to `work_register_v1_prev` first — so a bad sync is recoverable with **↶ Undo**
+  or the **↩ Recover** button on the toolbar.
+* `rev` only advances when the content actually changes (`touch()`), so identical registers on
+  two devices never ping-pong writes; row ids and blank filler rows are ignored for that
+  comparison. An explicit **Clear all** or **Restore** bumps `rev`, so it may legitimately
+  overwrite older copies.
+* Rejected and adopted syncs are written to the 📜 Activity log (`audit()`), so a clobber
+  attempt is visible instead of silent.
+
 The screen exposes `window.WR` — `show()`, `print()`, `snapshot()`, `apply()`, `replace()`,
-`flush()` and `count()` — and every element id is prefixed `wr-` with all CSS scoped to
+`flush()`, `count()`, `rev()`, `undo()`, `redo()` and `undoCount()` — and every element id is
+prefixed `wr-` with all CSS scoped to
 `#view-workregister`, so the register's styling never leaks into the legacy desktop theme (or
 out of it). Printing goes through the app's usual `openPrint()` document rather than the page's
 print stylesheet.
